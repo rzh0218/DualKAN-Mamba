@@ -4,11 +4,11 @@ Single-frame infrared small target detection with a shared encoder, a wavelet KA
 
 ## Single-view results
 
-| Dataset | Train / test | KAN depth per branch | Selected epoch | IoU (%) | nIoU (%) | Pd (%) | Object F1 (%) |
+| Dataset | Train / test | Selected epoch | IoU (%) | nIoU (%) | Pd (%) | Object F1 (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [NUAA-SIRST](NUAA-SIRST/) | 213 / 214 | 4 | 168 | 77.60 | 75.30 | 95.83 | 95.47 |
-| [NUDT-SIRST](NUDT-SIRST/) | 663 / 664 | 3 | 575 | 94.53 | 93.95 | 98.73 | 96.78 |
-| [IRSTD-1K](IRSTD-1K/) | 800 / 201 | 3 | 267 | 70.45 | 66.23 | 89.90 | 88.12 |
+| [NUAA-SIRST](NUAA-SIRST/) | 213 / 214 | 168 | 77.60 | 75.30 | 95.83 | 95.47 |
+| [NUDT-SIRST](NUDT-SIRST/) | 663 / 664 | 575 | 94.53 | 93.95 | 98.73 | 96.78 |
+| [IRSTD-1K](IRSTD-1K/) | 800 / 201 | 267 | 70.45 | 66.23 | 89.90 | 88.12 |
 
 These are historical runs. **The test set was used for checkpoint selection** in all three experiments. There was no separate validation set. The numbers are development results and may be optimistic. The release has been checked against the split hashes and checkpoint structures. Full GPU training and evaluation have not been repeated for this release.
 
