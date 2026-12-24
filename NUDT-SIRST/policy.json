@@ -1,0 +1,6 @@
+{
+  "mask_policy": "baseline-off",
+  "baseline_alpha_max": 0.0,
+  "B4_alpha_max": 2.0,
+  "reason": "Verified today's baseline already has masking disabled. B4 enables it to avoid a no-op ablation; all other groups preserve baseline alpha=0."
+}

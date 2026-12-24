@@ -1,0 +1,15 @@
+{
+  "nudt": {
+    "policy": "original full663 training pool; no validation; original664 test",
+    "splits": {
+      "train": {
+        "count": 663,
+        "sha256": "292d93e05940b71e3c16057348a4820c731d2072ae0aef47042f8f3f0c6a0a04"
+      },
+      "test": {
+        "count": 664,
+        "sha256": "cec44220c69d89a5b3fd245b8ee911404e959fef80bd96b32b6b74f28bb32af0"
+      }
+    }
+  }
+}

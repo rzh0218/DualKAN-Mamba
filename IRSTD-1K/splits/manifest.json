@@ -1,0 +1,15 @@
+{
+  "irstd": {
+    "policy": "IRSTD-1K train800 (original 720 train + 80 val); test201; no validation",
+    "splits": {
+      "train": {
+        "count": 800,
+        "sha256": "9b38dc07fe6b3f18f85c5ddc2da48c19f98e614fec298648beca2da7fd89bada"
+      },
+      "test": {
+        "count": 201,
+        "sha256": "8c71e474358acb84f2cbebfd1282ffea236f9cb852b7f7c04feb2fd99804c579"
+      }
+    }
+  }
+}

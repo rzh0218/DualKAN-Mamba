@@ -1,0 +1,30 @@
+{
+  "variant": "A0",
+  "loss": {
+    "bce_weight": 0.25,
+    "dice_weight": 0.25,
+    "iou_weight": 0.5,
+    "lambda_aux_full": 0.4,
+    "lambda_aux_half": 0.2,
+    "lambda_decouple": 0.3,
+    "lambda_rec": 0.3,
+    "lambda_res": 0.5,
+    "lambda_seg": 2.5,
+    "lambda_sparse": 0.001,
+    "lambda_tv": 0.0,
+    "sls_weight": 0.05
+  },
+  "epochs": 600,
+  "warmup": 20,
+  "cosine": 580,
+  "selection": "test_set_selection_development_only",
+  "background_only": false,
+  "test_epochs": [
+    101,
+    600
+  ],
+  "interval": 1,
+  "top_k": 3,
+  "ranking": "test IoU descending, earlier epoch first",
+  "fa": "SP-KAN per million pixels"
+}
