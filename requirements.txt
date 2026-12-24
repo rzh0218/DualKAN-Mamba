@@ -1,0 +1,10 @@
+# Install a CUDA-compatible PyTorch build and Mamba-3 first. See README.md.
+numpy
+scipy
+scikit-image
+Pillow
+PyYAML
+einops
+tqdm
+tensorboard
+thop
