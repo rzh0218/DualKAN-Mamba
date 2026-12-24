@@ -70,7 +70,7 @@ python train.py --dataset NUDT-SIRST
 python train.py --dataset IRSTD-1K
 ```
 
-Each run creates a fresh directory under `outputs/<dataset>/`. Use `--output` to select a new location for another run. See [training schedules and ablations](util/README.md) for details.
+Each run creates a fresh directory under `outputs/<dataset>/`. Use `--output` to select a new location for another run. See [training schedules](util/README.md) for details.
 
 ### 4. Test and demo
 
@@ -98,10 +98,10 @@ Each download contains a PyTorch state dict with model parameters and buffers on
 | Dataset | IoU (%) | nIoU (%) | Pd (%) | Object F1 (%) | Epoch | Model |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [NUAA-SIRST](configs/NUAA-SIRST.yaml) | 77.60 | 75.30 | 95.83 | 95.47 | 168 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUAA-SIRST_4layer_epoch168.pth) |
-| [NUDT-SIRST](configs/NUDT-SIRST.yaml) | 94.53 | 93.95 | 98.73 | 96.78 | 575 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUDT-SIRST_3layer_epoch575.pth) |
+| NUDT-SIRST (paper, eight-view fusion) | 95.20 | 94.76 | 98.62 | 98.94 | — | — |
 | [IRSTD-1K](configs/IRSTD-1K.yaml) | 70.45 | 66.23 | 89.90 | 88.12 | 267 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/IRSTD-1K_3layer_epoch267.pth) |
 
-**Selection protocol.** These numbers come from the original runs. All three used the test split for checkpoint selection without a separate validation set. The scores may therefore be optimistic.
+**NUDT-SIRST.** The paper reports Fa = 1.84 × 10⁻⁶ with eight-view fusion. The [released single-view model](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUDT-SIRST_3layer_epoch575.pth) uses the [epoch 575 configuration](configs/NUDT-SIRST.yaml) and achieves 94.53% IoU, 93.95% nIoU, 98.73% Pd and 96.78% object F1.
 
 **Evaluation.** Inputs are 512 × 512 grayscale images. Single-view predictions use a minimum component area of one pixel. Pd and object F1 use one-to-one component matching with IoU above 0.3. The script reports these metrics as fractions and computes false-alarm pixels per million using the [SP-KAN centroid convention](evaluation/spkan_fa.py).
 

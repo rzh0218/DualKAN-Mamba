@@ -1,4 +1,4 @@
-# Training schedules and ablations
+# Training schedules
 
 [train.py](../train.py) assembles a self-contained source snapshot in a new run directory. [test.py](../test.py) does the same in a temporary directory. The [assembler](project.py) combines [model](../model/) and [shared utilities](shared/), applies the three-layer overrides for NUDT-SIRST and IRSTD-1K, then adds the [dataset recipe](recipes/). This preserves the original imports and split names without storing three copies of the shared code.
 
@@ -16,11 +16,4 @@ Add `--prepare-only` to inspect the snapshot and commands without starting train
 python train.py --dataset NUAA-SIRST --group A4 --output outputs/nuaa-A4
 ```
 
-The [additional experiments](../ablations/) contain changes relative to the NUAA baseline. Prepare a separate directory before running an experiment.
-
-```bash
-python ablations/prepare.py kan_controls outputs/controls
-python outputs/controls/experiments/nuaa_ablation_depth4_tau005/run.py check --suite controls --group K1 --data-root datasets/NUAA-SIRST
-```
-
-Other variants include `direct_sigmoid` with R5 and `progressive` with `experiments/nuaa_progressive_20261215/run.py`. The archival [benchmark](../evaluation/benchmark.py) requires the original NUAA A0 checkpoint including training metadata.
+The archival [benchmark](../evaluation/benchmark.py) requires the original NUAA A0 checkpoint including training metadata.
