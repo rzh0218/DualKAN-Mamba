@@ -6,16 +6,12 @@ import shutil
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-WEIGHTS = {
-    "NUAA-SIRST": "NUAA-SIRST_4layer_epoch168.pth",
-    "NUDT-SIRST": "NUDT-SIRST_3layer_epoch575.pth",
-    "IRSTD-1K": "IRSTD-1K_3layer_epoch267.pth",
-}
 SPLITS = {
     "NUAA-SIRST": "experiments/nuaa_sensitivity_20261202/splits",
     "NUDT-SIRST": "splits/nudt",
     "IRSTD-1K": "splits/irstd",
 }
+WEIGHTS = {dataset: f"{dataset}.pth" for dataset in SPLITS}
 
 
 def configuration(dataset, data_root=None, check_files=False):
