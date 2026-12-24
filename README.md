@@ -1,6 +1,6 @@
 # DualKAN-Mamba for Infrared Small Target Detection
 
-[**Trained models**](#results-and-trained-models) · [**Datasets**](#1-data) · [**Train**](#3-train) · [**Test and demo**](#4-test-and-demo)
+[**Results**](#results) · [**Datasets**](#1-data) · [**Train**](#3-train) · [**Test and demo**](#4-test-and-demo)
 
 ## Structure
 
@@ -12,7 +12,7 @@ DualKAN-Mamba detects small targets in a single infrared image. A shared encoder
 
 1. **Target estimation.** A wavelet KAN processes the encoded features. A U-shaped decoder fuses features from multiple scales to recover the target map **T**.
 2. **Background estimation.** A Gaussian KAN and four directional Mamba-3 scans model the surrounding scene. Spatially adaptive Gaussian smoothing produces the background map **B**.
-3. **Detection.** The ratio of target response to background response determines the probability of a target at each pixel. The released models use a threshold of 0.3.
+3. **Detection.** The ratio of target response to background response determines the probability of a target at each pixel. The models use a threshold of 0.3.
 
 See the [detector](model/dual_kan.py), [background branch](model/mamba_bg.py) and [scan implementation](model/layers/mamba_scan.py).
 
@@ -70,39 +70,36 @@ python train.py --dataset NUDT-SIRST
 python train.py --dataset IRSTD-1K
 ```
 
-For NUDT-SIRST, this command trains the base detector. The released weights also include the trained boundary and dense fusion heads.
+For NUDT-SIRST, this command trains the base detector.
 
 Each run creates a fresh directory under `outputs/<dataset>/`. Use `--output` to select a new location for another run. See [training schedules](util/README.md) for details.
 
 ### 4. Test and demo
 
-The trained weights are included in [weights/](weights/). The evaluator automatically selects the inference protocol for each checkpoint.
+Supply your own checkpoint for each dataset. The evaluator automatically selects the inference protocol for each checkpoint.
 
 ```bash
-python test.py --dataset NUAA-SIRST
-python test.py --dataset NUDT-SIRST
-python test.py --dataset IRSTD-1K
+python test.py --dataset NUAA-SIRST --checkpoint path/to/NUAA-SIRST.pth
+python test.py --dataset NUDT-SIRST --checkpoint path/to/NUDT-SIRST.pth
+python test.py --dataset IRSTD-1K --checkpoint path/to/IRSTD-1K.pth
 ```
 
 To verify a checkpoint without images, run the first command below. To save a binary prediction for the first test image on CPU, run the second after installing the dataset.
 
 ```bash
-python test.py --dataset NUAA-SIRST --check-only
-python test.py --dataset NUAA-SIRST --device cpu --limit 1 --save-dir outputs/demo
+python test.py --dataset NUAA-SIRST --checkpoint path/to/NUAA-SIRST.pth --check-only
+python test.py --dataset NUAA-SIRST --checkpoint path/to/NUAA-SIRST.pth --device cpu --limit 1 --save-dir outputs/demo
 ```
 
-Use a new directory for `--save-dir`. Omit `--limit` for full evaluation. Pass `--checkpoint path/to/model.pth` to evaluate your own weights. The CPU backend is slower and can differ numerically from the CUDA kernel.
+Use a new directory for `--save-dir`. Omit `--limit` for full evaluation. The CPU backend is slower and can differ numerically from the CUDA kernel.
 
-## Results and trained models
+## Results
 
-Each download contains a PyTorch state dict with model parameters and buffers only. [SHA-256 checksums](weights/SHA256SUMS) are provided for verification.
-
-| Dataset | IoU (%) | nIoU (%) | Pd (%) | Fa (×10⁻⁶) | F1 (%) | Model |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [NUAA-SIRST](configs/NUAA-SIRST.yaml) | 77.60 | 75.30 | 95.83 | 23.51 | 95.47 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUAA-SIRST.pth) |
-| [NUDT-SIRST](configs/NUDT-SIRST.yaml) | 95.20 | 94.76 | 98.62 | 1.84 | 98.94 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUDT-SIRST.pth) |
-| [IRSTD-1K](configs/IRSTD-1K.yaml) | 70.45 | 66.23 | 89.90 | 25.66 | 88.12 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/IRSTD-1K.pth) |
-
+| Dataset | IoU (%) | nIoU (%) | Pd (%) | Fa (×10⁻⁶) | F1 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [NUAA-SIRST](configs/NUAA-SIRST.yaml) | 77.60 | 75.30 | 95.83 | 23.51 | 95.47 |
+| [NUDT-SIRST](configs/NUDT-SIRST.yaml) | 95.20 | 94.76 | 98.62 | 1.84 | 98.94 |
+| [IRSTD-1K](configs/IRSTD-1K.yaml) | 70.45 | 66.23 | 89.90 | 25.66 | 88.12 |
 
 **Metrics.** The table reports the paper results for 512 × 512 grayscale inputs. Pd and object F1 use one-to-one component matching with IoU above 0.3. The evaluator prints IoU, nIoU, Pd and F1 as fractions and Fa as false-alarm pixels per million using the [SP-KAN centroid convention](evaluation/spkan_fa.py).
 
