@@ -103,7 +103,6 @@ Each download contains a PyTorch state dict with model parameters and buffers on
 | [NUDT-SIRST](configs/NUDT-SIRST.yaml) | 95.20 | 94.76 | 98.62 | 1.84 | 98.94 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUDT-SIRST.pth) |
 | [IRSTD-1K](configs/IRSTD-1K.yaml) | 70.45 | 66.23 | 89.90 | 25.66 | 88.12 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/IRSTD-1K.pth) |
 
-**Inference.** NUAA-SIRST and IRSTD-1K use one view. NUDT-SIRST uses [eight-view fusion](model/nudt_fusion.py) with the base detector, boundary refiner and dense fusion heads included in a single download. A pixel must exceed 0.3 in the mean prediction and in at least five views. After alignment to the native grid, components smaller than three pixels are removed.
 
 **Metrics.** The table reports the paper results for 512 × 512 grayscale inputs. Pd and object F1 use one-to-one component matching with IoU above 0.3. The evaluator prints IoU, nIoU, Pd and F1 as fractions and Fa as false-alarm pixels per million using the [SP-KAN centroid convention](evaluation/spkan_fa.py).
 
