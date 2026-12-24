@@ -18,7 +18,7 @@ def main(legacy=False):
         parser.add_argument("checkpoint", type=Path)
     else:
         parser.add_argument("--dataset", choices=WEIGHTS, default="NUAA-SIRST")
-        parser.add_argument("--checkpoint", type=Path, help="Override the bundled state dict")
+        parser.add_argument("--checkpoint", type=Path, help="Path to a local checkpoint")
     parser.add_argument("--save-dir", type=Path, help="New directory for binary prediction masks")
     parser.add_argument("--limit", type=int, help="Evaluate the first N test images as a smoke test")
     parser.add_argument("--data-root", type=Path)
