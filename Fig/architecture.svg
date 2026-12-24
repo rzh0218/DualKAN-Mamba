@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-labelledby="title desc">
+<title id="title">DualKAN-Mamba architecture</title>
+<desc id="desc">Two branches predict target and background maps from shared features. Their ratio determines each pixel's target probability.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#506481"/></marker>
+  <style>
+    text {font-family:Arial,Helvetica,sans-serif;text-anchor:middle;fill:#162e49;font-size:20px}
+    .head {font-size:23px;font-weight:700}
+    .small {font-size:17px}
+    .label {font-size:16px;font-weight:bold;letter-spacing:2px}
+    .flow {stroke:#506481;fill:none;stroke-width:2.5;marker-end:url(#arrow)}
+  </style>
+</defs>
+<rect width="1200" height="350" rx="16" fill="#f7f9fc"/>
+<rect x="26" y="103" width="209" height="144" rx="14" fill="#e4eaf7" stroke="#adbbd9"/>
+<text x="130" y="142" class="small">512 × 512 infrared</text>
+<path d="M130 154v28" class="flow"/>
+<text x="130" y="212" class="head">Shared CNN</text>
+<path d="M235 175H267V87H302" class="flow"/>
+<path d="M267 175V263H302" class="flow"/>
+<rect x="305" y="20" width="560" height="136" rx="14" fill="#dff5f0" stroke="#80bdb1"/>
+<text x="585" y="53" class="label" style="fill:#06695c">TARGET BRANCH</text>
+<text x="418" y="103" class="head">Wavelet KAN</text>
+<path d="M504 96H543" class="flow"/>
+<text x="648" y="93" class="head">U-decoder</text>
+<text x="648" y="119" class="small">with skip fusion</text>
+<path d="M736 96H775" class="flow"/>
+<circle cx="810" cy="96" r="25" fill="#087666"/><text x="810" y="104" class="head" style="fill:white">T</text>
+<rect x="305" y="194" width="560" height="136" rx="14" fill="#e0eefe" stroke="#91b7dc"/>
+<text x="585" y="227" class="label" style="fill:#225d99">BACKGROUND BRANCH</text>
+<text x="418" y="277" class="head">Gaussian KAN</text>
+<path d="M504 270H543" class="flow"/>
+<text x="648" y="267" class="head">Mamba-3</text>
+<text x="648" y="293" class="small">+ spatial smoothing</text>
+<path d="M736 270H775" class="flow"/>
+<circle cx="810" cy="270" r="25" fill="#225d99"/><text x="810" y="278" class="head" style="fill:white">B</text>
+<path d="M865 96H898V139H932" class="flow"/>
+<path d="M865 270H898V211H932" class="flow"/>
+<rect x="935" y="65" width="239" height="220" rx="14" fill="#162e49"/>
+<text x="1054" y="107" class="label" style="fill:#b4d8f8">RATIO HEAD</text>
+<text x="1054" y="153" class="head" style="fill:white">D = T / (B + ε)</text>
+<text x="1054" y="193" class="head" style="fill:white">P = D / (D + τ)</text>
+<path d="M966 218H1143" stroke="#59708c"/>
+<text x="1054" y="253" class="small" style="fill:white">Target mask · P &gt; 0.3</text>
+</svg>

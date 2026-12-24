@@ -10,7 +10,11 @@ __pycache__/
 .env.*
 *.pem
 *.key
-datasets/
+/datasets/*/*
+!/datasets/*/img_idx/
+/datasets/*/img_idx/*
+!/datasets/*/img_idx/train_*.txt
+!/datasets/*/img_idx/test_*.txt
 data_raw/
 images/
 masks/

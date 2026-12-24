@@ -1,90 +1,127 @@
-# DualKAN-Mamba
+# DualKAN-Mamba for Infrared Small Target Detection
 
-Single-frame infrared small target detection with a shared encoder, a wavelet KAN target branch and a Gaussian KAN background branch with Mamba-3. Each dataset directory keeps its own model, training code, configuration and split IDs. The original experiments used different KAN depths and training schedules.
+[**Trained models**](#results-and-trained-models) · [**Datasets**](#1-data) · [**Train**](#3-train) · [**Test and demo**](#4-test-and-demo)
 
-## Single-view results
+## Structure
 
-| Dataset | Train / test | Selected epoch | IoU (%) | nIoU (%) | Pd (%) | Object F1 (%) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [NUAA-SIRST](NUAA-SIRST/) | 213 / 214 | 168 | 77.60 | 75.30 | 95.83 | 95.47 |
-| [NUDT-SIRST](NUDT-SIRST/) | 663 / 664 | 575 | 94.53 | 93.95 | 98.73 | 96.78 |
-| [IRSTD-1K](IRSTD-1K/) | 800 / 201 | 267 | 70.45 | 66.23 | 89.90 | 88.12 |
+![DualKAN-Mamba network with target and background branches and a ratio head](Fig/architecture.svg)
 
-These are historical runs. **The test set was used for checkpoint selection** in all three experiments. There was no separate validation set. The numbers are development results and may be optimistic. The release has been checked against the split hashes and checkpoint structures. Full GPU training and evaluation have not been repeated for this release.
+## Introduction
 
-Inputs are 512 × 512 grayscale images. Each prediction uses one forward pass, a probability threshold of 0.3 and a minimum area of one pixel. Pd and F1 use one-to-one matching of connected components with IoU above 0.3. The evaluator reports false-alarm pixels per million using the SP-KAN centroid rule, including its handling of equal-area components.
+DualKAN-Mamba detects small targets in a single infrared image. A shared encoder extracts features for two branches that estimate the target and the background separately.
 
-## Setup
+1. **Target estimation.** A wavelet KAN processes the encoded features. A U-shaped decoder fuses features from multiple scales to recover the target map **T**.
+2. **Background estimation.** A Gaussian KAN and four directional Mamba-3 scans model the surrounding scene. Spatially adaptive Gaussian smoothing produces the background map **B**.
+3. **Detection.** The ratio of target response to background response determines the probability of a target at each pixel. The released models use a threshold of 0.3.
 
-Use Linux and a CUDA GPU for training. Install a matching PyTorch and torchvision build, then install the Python dependencies and a Mamba distribution providing the Mamba-3 SISO kernel. [environment.txt](environment.txt) records the original server package versions for reference.
+See the [detector](model/dual_kan.py), [background branch](model/mamba_bg.py) and [scan implementation](model/layers/mamba_scan.py).
+
+## Usage
+
+### 1. Data
+
+Download each dataset from its authors. Use the **included split IDs** to match the reported experiments. Each dataset has its own model.
+
+| Dataset | Source | Split files | Train | Test |
+| --- | --- | --- | ---: | ---: |
+| SIRST v1 (NUAA-SIRST) | [Download](https://github.com/YimianDai/sirst) | [img_idx](datasets/NUAA-SIRST/img_idx/) | 213 | 214 |
+| NUDT-SIRST | [Download](https://github.com/YeRen123455/Infrared-Small-Target-Detection) | [img_idx](datasets/NUDT-SIRST/img_idx/) | 663 | 664 |
+| IRSTD-1K | [Download](https://github.com/RuiZhang97/ISNet) | [img_idx](datasets/IRSTD-1K/img_idx/) | 800 | 201 |
+
+Place the extracted images and masks alongside the supplied ID lists. Keep the nested folders and mask suffix for SIRST v1.
+
+```text
+datasets/
+├── NUAA-SIRST/
+│   ├── images/images/<id>.png
+│   ├── masks/masks/<id>_pixels0.png
+│   └── img_idx/{train,test}_NUAA-SIRST.txt
+├── NUDT-SIRST/
+│   ├── images/<id>.png
+│   ├── masks/<id>.png
+│   └── img_idx/{train,test}_NUDT-SIRST.txt
+└── IRSTD-1K/
+    ├── images/<id>.png
+    ├── masks/<id>.png
+    └── img_idx/{train,test}_IRSTD-1K.txt
+```
+
+If your images are stored elsewhere, pass `--data-root /path/to/dataset` to either script. The ID lists still come from this repository.
+
+### 2. Environment
+
+For training and GPU evaluation, use Linux with a CUDA GPU. Install compatible PyTorch and torchvision builds first. The [original environment](environment.txt) lists the versions used for training.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pip install mamba-ssm --no-build-isolation
+python -m pip install mamba-ssm==2.3.2.post1 --no-build-isolation
 python -c "from mamba_ssm.modules.mamba3 import Mamba3"
 ```
 
-Obtain the datasets separately and place them under the repository root. The split files contain image IDs without extensions.
+CPU checks and demos use the included reference implementation and can skip the last two commands.
 
-| Dataset folder | Image | Mask |
-| --- | --- | --- |
-| `datasets/NUAA-SIRST/` | `images/images/<id>.png` | `masks/masks/<id>_pixels0.png` |
-| `datasets/NUDT-SIRST/` | `images/<id>.png` | `masks/<id>.png` |
-| `datasets/IRSTD-1K/` | `images/<id>.png` | `masks/<id>.png` |
+### 3. Train
 
-## Training
-
-Run these commands from the repository root. Use a clean output directory for each run.
-
-### NUAA-SIRST
-
-The full model is A0. The same entry point supports the A1–A9 ablations. Training runs for 200 joint epochs with batch size 4.
+Run one command from the repository root for your dataset. Add `--check-only` to verify all image paths, masks and split hashes before training.
 
 ```bash
-python NUAA-SIRST/experiments/nuaa_ablation_depth4_tau005/run.py check --group A0
-python NUAA-SIRST/experiments/nuaa_ablation_depth4_tau005/run.py train --group A0
+python train.py --dataset NUAA-SIRST
+python train.py --dataset NUDT-SIRST
+python train.py --dataset IRSTD-1K
 ```
 
-### NUDT-SIRST
+Each run creates a fresh directory under `outputs/<dataset>/`. Use `--output` to select a new location for another run. See [training schedules and ablations](util/README.md) for details.
 
-Use batch size 8 with 20 warmup epochs and 280 cosine epochs. The continuation scripts restore optimizer and scaler state, keep the endpoint learning rates and reset the seed at the recorded restart boundaries. Run them in the order below, keeping the default output paths. The original checkpoints did not store RNG state, so identical stochastic trajectories are not guaranteed.
+### 4. Test and demo
+
+The trained weights are included in [weights/](weights/). Test a model on its full test set with one forward pass per image.
 
 ```bash
-python NUDT-SIRST/suite.py --mode preflight
-python NUDT-SIRST/suite.py --mode run
-python NUDT-SIRST/continue328.py
-python NUDT-SIRST/continue350.py
-python NUDT-SIRST/continue500.py
-python NUDT-SIRST/continue600.py
+python test.py --dataset NUAA-SIRST
+python test.py --dataset NUDT-SIRST
+python test.py --dataset IRSTD-1K
 ```
 
-### IRSTD-1K
-
-This run uses 600 joint epochs, including 20 warmup epochs, with batch size 8.
+To verify a checkpoint without images, run the first command below. To save a binary prediction for the first test image on CPU, run the second after installing the dataset.
 
 ```bash
-python IRSTD-1K/check.py
-python IRSTD-1K/irstd_train.py
+python test.py --dataset NUAA-SIRST --check-only
+python test.py --dataset NUAA-SIRST --device cpu --limit 1 --save-dir outputs/demo
 ```
 
-## Evaluation
+Use a new directory for `--save-dir`. Omit `--limit` for full evaluation. Pass `--checkpoint path/to/model.pth` to evaluate your own weights. The CPU backend is slower and can differ numerically from the CUDA kernel.
 
-Use a locally trained checkpoint for the corresponding dataset. No datasets, checkpoints or training logs are distributed here. Replace the path below with your own file. The first command verifies the split IDs and loads the state dict strictly using the CPU reference implementation. The second evaluates the test split on CUDA and prints IoU, nIoU, Pd and F1 as fractions.
+## Results and trained models
 
-```bash
-python evaluate.py NUAA-SIRST /path/to/model.pth --check-only
-python evaluate.py NUAA-SIRST /path/to/model.pth
+Each download contains a PyTorch state dict with model parameters and buffers only. [SHA-256 checksums](weights/SHA256SUMS) are provided for verification.
+
+| Dataset | IoU (%) | nIoU (%) | Pd (%) | Object F1 (%) | Epoch | Model |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [NUAA-SIRST](configs/NUAA-SIRST.yaml) | 77.60 | 75.30 | 95.83 | 95.47 | 168 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUAA-SIRST_4layer_epoch168.pth) |
+| [NUDT-SIRST](configs/NUDT-SIRST.yaml) | 94.53 | 93.95 | 98.73 | 96.78 | 575 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/NUDT-SIRST_3layer_epoch575.pth) |
+| [IRSTD-1K](configs/IRSTD-1K.yaml) | 70.45 | 66.23 | 89.90 | 88.12 | 267 | [Download](https://github.com/rzh0218/DualKAN-Mamba/raw/refs/heads/main/weights/IRSTD-1K_3layer_epoch267.pth) |
+
+**Selection protocol.** These numbers come from the original runs. All three used the test split for checkpoint selection without a separate validation set. The scores may therefore be optimistic.
+
+**Evaluation.** Inputs are 512 × 512 grayscale images. Single-view predictions use a minimum component area of one pixel. Pd and object F1 use one-to-one component matching with IoU above 0.3. The script reports these metrics as fractions and computes false-alarm pixels per million using the [SP-KAN centroid convention](evaluation/spkan_fa.py).
+
+## Acknowledgments
+
+We thank the authors of [SP-KAN](https://github.com/xdFai/SP-KAN) for the repository layout and false-alarm evaluation convention, [Mamba](https://github.com/state-spaces/mamba) for the sequence model, and the dataset authors for their public benchmarks.
+
+## Citation
+
+To reference this implementation, cite the software and include the commit you used.
+
+```bibtex
+@misc{dualkan_mamba,
+  author = {{rzh0218}},
+  title = {{DualKAN-Mamba} for Infrared Small Target Detection},
+  howpublished = {GitHub repository},
+  url = {https://github.com/rzh0218/DualKAN-Mamba}
+}
 ```
 
-Other dataset arguments are `NUDT-SIRST` and `IRSTD-1K`. Pass `--data-root` to override the dataset folder during evaluation. The optional `--device cpu` reference backend can be slow and can differ numerically from the CUDA kernel.
+## Contact
 
-## Additional experiments
-
-[ablations](ablations/) holds only the files that differ from the NUAA baseline. Materialize a variant in a new directory before running it. The example checks K1. Use `direct_sigmoid` with R5 for the direct readout or `progressive` with `experiments/nuaa_progressive_20261215/run.py` for progressive builds. The progressive script runs its groups locally without relying on archived logs.
-
-```bash
-python ablations/prepare.py kan_controls outputs/controls
-python outputs/controls/experiments/nuaa_ablation_depth4_tau005/run.py check --suite controls --group K1 --data-root datasets/NUAA-SIRST
-```
-
-[evaluation/benchmark.py](evaluation/benchmark.py) targets the original NUAA A0 checkpoint at epoch 168 and checks its metadata. The [false-alarm implementation](evaluation/spkan_fa.py) follows the evaluation convention of SP-KAN. Training uses Mamba-3 from the Mamba project and includes a scale-and-location sensitive loss term.
+Please open a [GitHub issue](https://github.com/rzh0218/DualKAN-Mamba/issues) with the dataset, command and environment details.
